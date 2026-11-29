@@ -1,0 +1,23 @@
+
+# Gradle generated files
+.gradle/
+**/.gradle/
+
+# Build files
+build/
+**/build/
+
+# Local Android settings
+local.properties
+**/local.properties
+.idea/
+*.iml
+
+# Generated APK and app bundles
+*.apk
+*.aab
+
+# Other generated files
+captures/
+.externalNativeBuild/
+.cxx/
