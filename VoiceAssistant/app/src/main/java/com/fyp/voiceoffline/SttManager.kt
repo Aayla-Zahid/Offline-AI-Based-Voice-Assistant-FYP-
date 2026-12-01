@@ -25,21 +25,22 @@ class SttManager(
     private val intent = Intent(
         RecognizerIntent.ACTION_RECOGNIZE_SPEECH
     ).apply {
+
         putExtra(
             RecognizerIntent.EXTRA_LANGUAGE_MODEL,
             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
         )
 
-        // Temporarily use English (UK)
+        // English (UK)
         putExtra(
             RecognizerIntent.EXTRA_LANGUAGE,
             "en-GB"
         )
 
-        // Temporary test: allow online recognition
+        // Prefer offline speech recognition
         putExtra(
             RecognizerIntent.EXTRA_PREFER_OFFLINE,
-            false
+            true
         )
 
         putExtra(
@@ -58,15 +59,11 @@ class SttManager(
             recognizer?.setRecognitionListener(
                 object : RecognitionListener {
 
-                    override fun onReadyForSpeech(
-                        params: Bundle?
-                    ) {
+                    override fun onReadyForSpeech(params: Bundle?) {
                         listener.onListeningStarted()
                     }
 
-                    override fun onPartialResults(
-                        results: Bundle?
-                    ) {
+                    override fun onPartialResults(results: Bundle?) {
                         results?.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION
                         )?.firstOrNull()?.let {
@@ -74,9 +71,7 @@ class SttManager(
                         }
                     }
 
-                    override fun onResults(
-                        results: Bundle?
-                    ) {
+                    override fun onResults(results: Bundle?) {
                         results?.getStringArrayList(
                             SpeechRecognizer.RESULTS_RECOGNITION
                         )?.firstOrNull()?.let {
@@ -112,13 +107,9 @@ class SttManager(
 
                     override fun onBeginningOfSpeech() {}
 
-                    override fun onRmsChanged(
-                        rmsdB: Float
-                    ) {}
+                    override fun onRmsChanged(rmsdB: Float) {}
 
-                    override fun onBufferReceived(
-                        buffer: ByteArray?
-                    ) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
 
                     override fun onEndOfSpeech() {}
 
