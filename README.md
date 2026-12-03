@@ -1,100 +1,210 @@
-# Offline Voice Assistant — Phase 1
+# VoiceDroid — Offline Voice-Controlled Android Assistant
 
-**Scope of this phase:** Android project foundation + GUI shell only.
-No microphone, no STT, no NLU, no Android actions yet. The mic button
-is a visual toggle — tapping it does not record audio. Everything else
-in the UI (recent commands, suggestion, permission status) shows
-placeholder text until later phases wire in the real logic.
+**A Fully Offline Voice-Controlled Automation Layer for Android with Adaptive Personalization**
 
-This matches Phase 1 in the roadmap: get a working Android project and
-GUI on screen before adding any pipeline component.
+## 1. Project Overview
 
-## 1. What's in this folder
+VoiceDroid is an Android-based voice assistant designed to allow users to interact with their smartphones using voice commands instead of relying entirely on touch-based navigation.
 
-```
-VoiceAssistant/
-├── settings.gradle.kts
-├── build.gradle.kts
-├── gradle.properties
-└── app/
-    ├── build.gradle.kts
-    ├── proguard-rules.pro
-    └── src/main/
-        ├── AndroidManifest.xml
-        ├── res/values/strings.xml
-        └── java/com/fyp/voiceoffline/
-            ├── MainActivity.kt
-            └── ui/
-                ├── MainScreen.kt
-                ├── MainViewModel.kt
-                ├── SettingsScreen.kt
-                └── theme/
-                    ├── Color.kt
-                    └── Theme.kt
-```
+The application aims to provide a privacy-focused and accessible experience by processing voice input locally on the device without depending on an internet connection.
 
-This uses **Jetpack Compose** (Android's modern declarative UI toolkit —
-if you've used React or SwiftUI, the mental model is similar: you
-describe *what* the UI should look like for a given state, and it
-redraws itself when that state changes) rather than old-style XML
-layouts. It keeps the amount of boilerplate low, which matters since
-you're not an Android specialist yet.
+Users can speak commands such as:
 
-Architecture: **MVVM**. `MainViewModel` holds all UI state (is it
-listening, what was transcribed, etc.); `MainScreen` just reads that
-state and renders it. Later phases add real logic to the ViewModel
-without touching the screen code — that separation is the whole point
-of MVVM.
+- "Open YouTube"
+- "Open Settings"
+- "Open Camera"
+- "Set an alarm for 7 AM"
+- "What time is it?"
 
-## 2. Setup — exact steps
+VoiceDroid uses offline speech recognition to convert spoken input into text, a rule-based command engine to identify the intended action, and Android functionality to execute supported commands.
 
-1. Install **Android Studio** (Ladybug or newer) if you don't already have it: https://developer.android.com/studio
-2. Unzip this project.
-3. Open Android Studio → **File → Open** → select the unzipped `VoiceAssistant` folder (the one containing `settings.gradle.kts`, not the `app` subfolder).
-4. This project does **not** include a Gradle wrapper jar (it's a binary file that can't be generated outside Android Studio). When Android Studio opens the project it will detect this and either:
-   - prompt you to **"create Gradle wrapper"** — click yes/OK, or
-   - automatically sync using its bundled Gradle.
-   If neither happens, go to **File → Sync Project with Gradle Files**.
-5. Wait for the initial Gradle sync to finish (bottom status bar). First sync can take a few minutes as it downloads dependencies — this step needs internet access once; after that you can build offline.
-6. If prompted about the Kotlin/AGP version not matching your Android Studio's bundled versions, let Android Studio auto-upgrade them — that's expected and fine at this stage.
+The long-term goal is to extend the assistant with offline text-to-speech, a local language model, and adaptive personalization.
 
-## 3. How to run it
+## 2. Project Objectives
 
-1. Connect a real Android phone via USB with **USB debugging enabled** (Settings → About phone → tap "Build number" 7 times to unlock Developer Options → Developer Options → USB debugging), or start an emulator from **Device Manager** in Android Studio.
-2. Click the green **Run ▶** button in Android Studio, with your device selected in the dropdown next to it.
-3. The app installs and launches automatically.
+- Develop an offline voice-controlled Android application.
+- Implement speech recognition using a locally stored model.
+- Convert recognized speech into meaningful commands.
+- Execute supported smartphone operations through Android APIs and intents.
+- Provide a simple and accessible graphical interface.
+- Integrate offline text-to-speech for spoken responses.
+- Explore local language models for more flexible command understanding.
+- Develop adaptive personalization based on local usage patterns.
 
-## 4. What you should see
+## 3. Technologies Used
 
-- App title bar: "Offline Voice Assistant" with a settings gear icon top-right.
-- A green pill badge reading **"Offline Mode"**.
-- A blue circular microphone button.
-- Below it: "Tap to speak".
-- A card saying "Your speech will appear here."
-- "Detected command: —"
-- "Status: —"
-- "Recent commands" section: "No commands yet."
-- "Suggestion" section: "No suggestions yet — personalization arrives in a later phase."
-- "Permission status": "Microphone permission: not requested yet (Phase 2)"
-
-**Tap the mic button:** it turns red, the label changes to "Listening...", and the card text changes to "(listening — STT not implemented yet)". Tap again to stop — it returns to the idle state. This confirms the ViewModel/UI wiring works before we add anything real underneath it.
-
-**Tap the settings gear:** navigates to a placeholder Settings screen with a back arrow.
-
-## 5. Common errors and fixes
-
-| Problem | Fix |
+| Technology | Purpose |
 |---|---|
-| "Unresolved reference" on Compose imports | Gradle sync hasn't finished — wait for it, or re-run **File → Sync Project with Gradle Files** |
-| AGP/Kotlin version mismatch dialog | Accept the suggested upgrade; the versions pinned here are a known-good baseline but Android Studio may want newer patch versions |
-| App installs but shows a blank white screen | Usually means an exception during Compose rendering — check **Logcat** (bottom panel) for a red stack trace and share it if you want help |
-| "SDK not found" / missing platform | Open **Tools → SDK Manager** and install Android 14 (API 34) SDK Platform |
-| Emulator very slow | Prefer a real device for this project — later phases (STT/SLM) are CPU-heavy and emulators give unrealistic performance numbers for your evaluation section |
+| Kotlin | Primary development language |
+| Android Studio | Android development environment |
+| Jetpack Compose | User interface |
+| Vosk | Offline Speech-to-Text |
+| Android SDK | Android application integration |
+| Android Intents | Executing supported Android actions |
+| Git & GitHub | Version control and collaboration |
 
-## 6. Before moving to Phase 2
+## 4. System Architecture
 
-Confirm all of section 4's behavior matches what you see, on a **real
-device** if possible (since Phase 2 onward needs a real microphone).
-Once you confirm this works, we add: `RECORD_AUDIO` permission
-declaration, the runtime permission request flow, and actual audio
-capture via `AudioRecord`.
+VoiceDroid follows a modular architecture consisting of the following components:
+
+1. **Graphical User Interface (GUI):** Allows users to interact with the assistant and view recognized speech, commands, and execution results.
+2. **Speech-to-Text (STT):** Converts spoken input into text using the offline Vosk engine.
+3. **Voice Command Engine:** Processes recognized text and identifies the corresponding predefined action using rule-based matching.
+4. **Command Execution Layer:** Uses Android intents and supported APIs to perform the requested operations.
+5. **Text-to-Speech (TTS):** Planned component for providing spoken responses.
+6. **Local Language Model (SLM/NLU):** Planned component for understanding different natural-language expressions.
+7. **Adaptive Personalization:** Planned component for learning from local usage patterns and providing relevant suggestions.
+
+## 5. Current Implementation Progress
+
+Development is being carried out in phases.
+
+### Phase 1 — Android Project Setup and GUI Foundation
+
+**Status: Implemented**
+
+- Android project setup using Kotlin.
+- Jetpack Compose integration.
+- Initial application architecture.
+- GUI development and navigation.
+- GitHub version control setup.
+
+### Phase 2 — Offline Speech-to-Text (STT)
+
+**Status: Implemented and tested**
+
+- Integrated Vosk for offline speech recognition.
+- Added the locally stored speech recognition model.
+- Implemented microphone interaction.
+- Converted spoken input into text.
+- Displayed recognized speech in the application.
+- Tested speech recognition on a real Android device.
+- Verified offline operation, including testing in airplane mode.
+
+### Phase 3 — Voice Command Engine
+
+**Status: Implemented and tested**
+
+- Developed a rule-based command processing component.
+- Matched recognized speech against predefined commands.
+- Mapped recognized phrases to corresponding actions.
+- Implemented command parameter extraction for supported operations, including alarm times.
+- Integrated Android intents for supported application and system operations.
+- Displayed detected commands and execution results.
+
+The current command engine supports predefined voice commands. More flexible natural-language understanding will be introduced in a later phase.
+
+### Phase 4 — Offline Text-to-Speech (TTS)
+
+**Status: Planned**
+
+- Integrate an on-device TTS engine.
+- Convert assistant responses into spoken audio.
+- Provide spoken command confirmations.
+- Test speech output without internet connectivity.
+
+### Phase 5 — Local Language Model / NLU
+
+**Status: Planned**
+
+- Explore suitable lightweight language models.
+- Integrate local inference.
+- Improve understanding of different command expressions.
+- Identify user intentions from natural-language input.
+- Connect interpreted commands to the execution layer.
+
+### Phase 6 — GUI Development and Refinement
+
+**Status: In progress**
+
+- Continue improving the redesigned graphical interface.
+- Refine application navigation.
+- Connect interface components with implemented functionality.
+- Improve accessibility and visual consistency.
+- Integrate future components into the interface.
+
+### Phase 7 — Adaptive Personalization
+
+**Status: Planned**
+
+- Record supported command usage locally.
+- Identify frequently used applications and commands.
+- Analyze usage patterns.
+- Provide personalized suggestions.
+- Store relevant usage information locally.
+
+### Phase 8 — Integration and Testing
+
+**Status: Upcoming**
+
+- Integrate all application components.
+- Test complete voice interaction workflows.
+- Verify offline functionality.
+- Test compatibility and reliability.
+- Evaluate usability and performance.
+
+## 6. Currently Supported Voice Commands
+
+| Voice Command | Intended Function |
+|---|---|
+| Open YouTube | Launch YouTube |
+| Open Calculator | Launch calculator (currently requires further improvement) |
+| Open Settings | Open Android Settings |
+| Open Chrome | Launch Chrome |
+| Open Camera | Open Camera |
+| Open Gallery | Display photo selection interface |
+| Open Calendar | Launch Calendar |
+| Set an alarm for 7 AM | Request alarm creation |
+| What time is it? | Retrieve and display current time |
+| Go back | Navigate back within supported application navigation |
+
+**Note:** Command availability and execution may depend on installed applications, Android versions, and device-specific restrictions.
+
+## 7. Offline Functionality and Privacy
+
+Offline operation is a central objective of VoiceDroid.
+
+The current speech recognition component uses a locally stored Vosk model, allowing users to perform speech recognition without an internet connection.
+
+The command engine processes recognized text locally and uses Android-supported functionality to execute commands.
+
+Future language understanding and speech response components are also intended to operate locally.
+
+The project aims to minimize dependence on cloud-based processing and provide a privacy-focused voice interaction experience.
+
+## 8. Future Development
+
+Future development will focus on:
+
+- Offline text-to-speech integration.
+- Local SLM/NLU integration.
+- More flexible natural-language command understanding.
+- Adaptive personalization.
+- Expanded voice command support.
+- Improved GUI and accessibility.
+- Complete system integration and testing.
+
+## 9. Project Limitations
+
+- Some commands depend on applications installed on the device.
+- Android system operations may require specific permissions.
+- Device manufacturers and Android versions may affect command compatibility.
+- The current command engine primarily supports predefined phrases.
+- Calculator launching requires further improvement.
+- General navigation outside the application is not guaranteed.
+
+## 10. Conclusion
+
+VoiceDroid aims to demonstrate how offline speech recognition, voice command processing, and Android system integration can be combined to create a practical voice-controlled smartphone assistant.
+
+The current implementation establishes the foundation through working offline speech recognition and a rule-based command engine.
+
+Future development will introduce spoken responses, local natural-language understanding, and adaptive personalization to make VoiceDroid a more intelligent and accessible offline assistant.
+
+---
+
+**Project:** VoiceDroid  
+**Platform:** Android  
+**Language:** Kotlin  
+**UI Framework:** Jetpack Compose  
+**Development Environment:** Android Studio
