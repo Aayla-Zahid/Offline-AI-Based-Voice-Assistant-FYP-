@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 11+ needs this to let the app see the TTS engine. Debug build only. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- A second launcher icon, called "TTS Test", exists only in debug builds. -->
+        <activity
+            android:name="com.fyp.voiceoffline.tts.TtsTestActivity"
+            android:exported="false"
+            android:label="TTS Test" />
+    </application>
+
+</manifest>

@@ -14,6 +14,7 @@ import com.fyp.voiceoffline.CommandExecutor
 import com.fyp.voiceoffline.CommandProcessor
 import com.fyp.voiceoffline.RecognitionMode
 import com.fyp.voiceoffline.VoskSpeechRecognizer
+import com.fyp.voiceoffline.tts.TtsManager
 
 class MainViewModel(app: Application) :
     AndroidViewModel(app),
@@ -57,6 +58,9 @@ class MainViewModel(app: Application) :
     private val stt = VoskSpeechRecognizer(
         app,
         this
+    )
+    private val voiceReplies = TtsManager(
+        app
     )
 
     fun setGoBackHandler(handler: () -> String) {
@@ -160,6 +164,7 @@ class MainViewModel(app: Application) :
             }
 
         actionStatus = executionResponse ?: result.response
+        voiceReplies.speak(actionStatus ?: "")
         recordCompletedCommand(text)
     }
 
@@ -179,5 +184,6 @@ class MainViewModel(app: Application) :
     override fun onCleared() {
         super.onCleared()
         stt.close()
+        voiceReplies.shutdown()
     }
 }
